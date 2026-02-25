@@ -33,11 +33,12 @@ contract Multisig {
         _;
     }
 
-    function deposit() public payable {
-        require(msg.value > 0, "You need to send some ether");
-        emit EtherDeposited(msg.sender, msg.value, block.timestamp);
+    //No need for a this since we have our receive function
+    // function deposit() public payable {
+    //     require(msg.value > 0, "You need to send some ether");
+    //     emit EtherDeposited(msg.sender, msg.value, block.timestamp);
     
-    }
+    // }
 
     function approve(uint requestId) public onlySigners {
         for (uint i = 0; i < withdrawalReqs.length; i++) {
@@ -78,6 +79,13 @@ contract Multisig {
             }
         }
     }
+
+    receive() external payable {
+        require(msg.value > 0, "You need to send some ether");
+        emit EtherDeposited(msg.sender, msg.value, block.timestamp);
+    }
+    
+    fallback() external{}
 
  
 }
