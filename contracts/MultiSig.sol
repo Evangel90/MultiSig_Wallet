@@ -81,10 +81,10 @@ contract Multisig {
     }
 
     receive() external payable {
-        require(msg.value > 0, "You need to send some ether");
+        // require(msg.value > 0, "You need to send some ether");
         emit EtherDeposited(msg.sender, msg.value, block.timestamp);
     }
-    
+
     fallback() external{}
 
  
