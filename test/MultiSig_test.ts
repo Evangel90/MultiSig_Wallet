@@ -80,5 +80,21 @@ describe("Multisig", function () {
       // Note: recipient started with 10000 ETH (default hardhat balance), so we check change or just > 10000
       expect(await ethers.provider.getBalance(multisig.target)).to.equal(depositAmount - withdrawAmount);
     });
+
+    it("Should not execute withdrawal with only one approval", async function () {
+      const { multisig, signer1, recipient } = await loadFixture(deployMultisigFixture);
+      const depositAmount = ethers.parseEther("2.0");
+      await signer1.sendTransaction({ to: multisig.target, value: depositAmount });
+      const withdrawAmount = ethers.parseEther("1.0");
+
+      // Create request (ID 0)
+      await multisig.connect(signer1).createWithdrawalReq(recipient.address, withdrawAmount);
+
+      // First and only approval from one signer should not trigger withdrawal
+      await expect(multisig.connect(signer1).approve(0)).to.not.emit(multisig, "Withdrawal");
+
+      // Check that the contract balance has not changed
+      expect(await ethers.provider.getBalance(multisig.target)).to.equal(depositAmount);
+    });
   });
 });
